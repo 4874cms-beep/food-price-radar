@@ -8,20 +8,23 @@ permissions:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - run: pip install pandas requests
-      - run: python kamis.py --years 3
+      - run: python kamis.py --years 5 --max-minutes 320
         env:
           KAMIS_CERT_KEY: ${{ secrets.KAMIS_CERT_KEY }}
           KAMIS_CERT_ID: ${{ secrets.KAMIS_CERT_ID }}
+          PYTHONUNBUFFERED: "1"
       - run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add prices.csv
-          git diff --cached --quiet || git commit -m "update prices"
+          git diff --cached --quiet && exit 0
+          git commit -m "update prices"
+          git pull --rebase
           git push
